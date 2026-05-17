@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Analyze sentiment of customer reviews" />
+    <title>Sentiment Analysis | Review Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" >
+    
+  </head>
+  <body>
+    <main>
+      <h1>Analysis<span>Sentiment</span></h1>
+      
+      <div id="review_container">
+        <div id="review_form">
+          <form action="/predict" method="post" id="sentimentForm">
+            <label for="user_review">
+              <h2>Enter your review</h2>
+            </label>
+            <textarea 
+              id="user_review" 
+              name="user_review" 
+              cols="60" 
+              rows="7" 
+              placeholder="What are your thoughts? (3-500 characters)" 
+              minlength="3"
+              maxlength="500"
+              required
+              aria-describedby="reviewHelp"
+            ></textarea>
+            <div id="reviewHelp" class="help-text">
+              Minimum 3 characters, maximum 500
+            </div>
+            <div id="charCount" class="char-counter">0/500</div>
+            
+            <button type="submit" class="btn success" id="submitBtn">
+              <span class="btn-text">Submit Review</span>
+              <span class="spinner hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+        </div>
+
+        {% if sentiment %}
+          <div id="result" role="status" aria-live="polite">
+            <h2>Analysis Result</h2>
+            <div class="result-card">
+              <div class="result-label">Sentiment:</div>
+              <div class="sentiment {{ sentiment|lower }}">{{ sentiment }}</div>
+              <div class="result-label">Confidence:</div>
+              <div class="confidence">{{ "%.1f"|format(confidence * 100) }}%</div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </main>
+
+    <script>
+      // Client-side validation and UX improvements
+      const form = document.getElementById('sentimentForm');
+      const textarea = document.getElementById('user_review');
+      const submitBtn = document.getElementById('submitBtn');
+      const charCount = document.getElementById('charCount');
+      
+      if (textarea) {
+        textarea.addEventListener('input', function() {
+          const length = this.value.length;
+          charCount.textContent = `${length}/500`;
+          charCount.classList.toggle('warning', length > 480);
+          charCount.classList.toggle('danger', length >= 500);
+        });
+        
+        textarea.addEventListener('invalid', function(e) {
+          e.preventDefault();
+          if (this.validity.tooShort) {
+            this.setCustomValidity('Please enter at least 10 characters');
+          } else if (this.validity.valueMissing) {
+            this.setCustomValidity('Please enter a review');
+          }
+        });
+        
+        textarea.addEventListener('input', function() {
+          this.setCustomValidity('');
+        });
+      }
+      
+      if (form) {
+        form.addEventListener('submit', function() {
+          submitBtn.disabled = true;
+          const btnText = submitBtn.querySelector('.btn-text');
+          const spinner = submitBtn.querySelector('.spinner');
+          if (btnText) btnText.textContent = 'Analyzing...';
+          if (spinner) spinner.classList.remove('hidden');
+        });
+      }
+    </script>
+  </body>
+</html>
